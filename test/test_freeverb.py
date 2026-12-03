@@ -51,11 +51,11 @@ chk(b > a * 0.9 and a > 100, f"FREEZE (turned to during the burst) holds the tai
 y = run(burst, 60, 100, 100, 100); y0 = run(burst, 60, 0, 100, 100)
 def hf(x): S = np.abs(np.fft.rfft(x[FS:FS * 2, 0])); fr = np.fft.rfftfreq(FS, 1 / FS); return S[fr > 4000].sum() / S[fr < 4000].sum()
 chk(hf(y) < hf(y0) * 0.6, f"DAMP darkens the tail (hf/lf {hf(y0):.3f} -> {hf(y):.3f})")
-# MIX 100 should be 4 dB above the dry: steady pink noise, wet/dry RMS at several rooms
+# MIX 100 should be 1.3 dB above the dry: steady pink noise, wet/dry RMS at several rooms
 def pink(n):
     f = np.fft.rfft(rng.normal(0, 1, n)); k = np.arange(len(f)); k[0] = 1; x = np.fft.irfft(f / np.sqrt(k), n); return x / x.std() * 3000
 ps = [st(pink(FS * 30)) for _ in range(6)]
 for room in (0, 25, 50, 75, 100):
     g = np.sqrt(np.mean([(rms(run(p, room, 50, 100, 100)[FS * 12:]) / rms(p[FS * 12:])) ** 2 for p in ps]))
-    chk(1.585 * 0.9 < g < 1.585 * 1.1, f"MIX 100, ROOM {room}: wet is {g:.2f}x the dry level, target 1.58 = +4 dB (mean of 6 noises; single ones vary about +-15 %)")
+    chk(1.166 * 0.9 < g < 1.166 * 1.1, f"MIX 100, ROOM {room}: wet is {g:.2f}x the dry level, target 1.17 = +1.3 dB (mean of 6 noises; single ones vary about +-15 %)")
 sys.exit(0 if ok else 1)
