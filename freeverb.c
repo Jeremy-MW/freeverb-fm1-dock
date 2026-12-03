@@ -26,7 +26,9 @@ static const uint16_t ALLP[NA] = {278, 220, 170, 112};
 #define POOL_R (COMB_SUM + NC * SPREAD + ALLP_SUM + NA * SPREAD)
 
 #define IN_GAIN 2048 /* Q15: 1/16 of the mono input into the combs (headroom for the 16-bit lines) */
-#define WET_K 12137  /* Q12: 2.96, the wet level at MIX 100 that matches the desktop Freeverb's loudness */
+/* Q12 wet gain at MIX 100 for ROOM 0, 25, 50, 75, 100: measured (steady pink noise, mean of 8 runs) so the wet has
+ * the dry's RMS; a bigger room is louder by itself (about 1.0x to 1.4x at equal gain), so its gain is lower */
+static const int16_t WET_K[5] = {3266, 2845, 2287, 1571, 1227};
 
 typedef struct {
     int32_t fb, d1, d2, wet1, wet2, dry, gate; /* Q15 Q15 Q15 Q12 Q12 Q15, gate: 0 = input shut */
@@ -80,7 +82,11 @@ static void set(uint32_t k, int32_t v)
         n->d2 = 32768 - n->d1;
         n->gate = 1;
     }
-    wet = val[3] * WET_K / 100;                /* Q12, MIX of the wet level */
+    {
+        int32_t r = room > 100 ? 100 : room, seg = r / 25, f = r - seg * 25;
+        wet = seg == 4 ? WET_K[4] : WET_K[seg] + (WET_K[seg + 1] - WET_K[seg]) * f / 25;
+        wet = wet * val[3] / 100; /* Q12 */
+    }
     w = val[2];                                /* width 0..100 */
     n->wet1 = wet * (100 + w) / 200;           /* wet * (width / 2 + 0.5) */
     n->wet2 = wet * (100 - w) / 200;           /* wet * (1 - width) / 2 */

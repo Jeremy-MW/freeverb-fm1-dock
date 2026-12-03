@@ -31,7 +31,7 @@ On the unit: hold HOME, turn SELECT past the last synth to OPTIONS, EFFECT line,
   samples in 24 KiB. Delay times, so decay times, are the original's.
 - 7 combs a channel instead of 8; 4 allpasses; the right channel's lines are 23 samples (at 44.1 kHz) longer.
 - Feedback and damping round toward zero, so the tail ends in true silence rather than a rounding dead band.
-- Wet level calibrated to the same RMS as a float Freeverb on noise.
+- Wet level calibrated so MIX 100 has the dry's RMS on noise at every ROOM (table in `freeverb.c`); individual signals vary about ±15 %.
 
 ## Tests
 

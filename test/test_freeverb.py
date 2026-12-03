@@ -51,23 +51,11 @@ chk(b > a * 0.9 and a > 100, f"FREEZE (turned to during the burst) holds the tai
 y = run(burst, 60, 100, 100, 100); y0 = run(burst, 60, 0, 100, 100)
 def hf(x): S = np.abs(np.fft.rfft(x[FS:FS * 2, 0])); fr = np.fft.rfftfreq(FS, 1 / FS); return S[fr > 4000].sum() / S[fr < 4000].sum()
 chk(hf(y) < hf(y0) * 0.6, f"DAMP darkens the tail (hf/lf {hf(y0):.3f} -> {hf(y):.3f})")
-# loudness against a float Jezar Freeverb (8 combs, the standard allpass, 0.015 gain, wet 3) on the same noise
-def jez(x, room=0.5, damp=0.5):
-    ct = [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617]; at = [556, 441, 341, 225]
-    fb = room * 0.28 + 0.7; d1 = damp * 0.4; xs = x.astype(float).mean(1) * 0.03; outs = np.zeros(len(xs))
-    sums = np.zeros(len(xs))
-    for N in ct:
-        buf = np.zeros(N); fs = 0.0
-        for i in range(len(xs)):
-            o = buf[i % N]; fs = o * (1 - d1) + fs * d1; buf[i % N] = xs[i] + fs * fb; sums[i] += o
-    a = sums
-    for N in at:
-        buf = np.zeros(N); o2 = np.zeros(len(a))
-        for i in range(len(a)):
-            b = buf[i % N]; o2[i] = -a[i] + b; buf[i % N] = a[i] + b * 0.5
-        a = o2
-    return a * 3
-ref_in = burst[:FS * 4]; ref = jez(ref_in); mine = run(burst[:FS * 4], 50, 50, 100, 100)
-rr, rm = rms(ref[FS // 2:FS * 2]), rms(mine[FS // 2:FS * 2, 0])
-chk(0.6 < rm / rr < 1.6, f"wet loudness within a factor 1.6 of a float Freeverb: {rm:.0f} vs {rr:.0f} (ratio {rm / rr:.2f})")
+# MIX 100 should be as loud as the dry: steady pink noise, wet/dry RMS at several rooms
+def pink(n):
+    f = np.fft.rfft(rng.normal(0, 1, n)); k = np.arange(len(f)); k[0] = 1; x = np.fft.irfft(f / np.sqrt(k), n); return x / x.std() * 3000
+ps = [st(pink(FS * 30)) for _ in range(6)]
+for room in (0, 25, 50, 75, 100):
+    g = np.sqrt(np.mean([(rms(run(p, room, 50, 100, 100)[FS * 12:]) / rms(p[FS * 12:])) ** 2 for p in ps]))
+    chk(0.9 < g < 1.1, f"MIX 100, ROOM {room}: wet is {g:.2f}x the dry level (mean of 6 noises; single ones vary about +-15 %)")
 sys.exit(0 if ok else 1)
