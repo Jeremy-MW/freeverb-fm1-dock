@@ -26,9 +26,9 @@ static const uint16_t ALLP[NA] = {278, 220, 170, 112};
 #define POOL_R (COMB_SUM + NC * SPREAD + ALLP_SUM + NA * SPREAD)
 
 #define IN_GAIN 2048 /* Q15: 1/16 of the mono input into the combs (headroom for the 16-bit lines) */
-/* Q12 wet gain at MIX 100 for ROOM 0, 25, 50, 75, 100: measured (steady pink noise, mean of 8 runs) so the wet has
- * the dry's RMS; a bigger room is louder by itself (about 1.0x to 1.4x at equal gain), so its gain is lower */
-static const int16_t WET_K[5] = {3266, 2845, 2287, 1571, 1227};
+/* Q12 wet gain at MIX 100 for ROOM 0, 25, 50, 75, 100: measured (steady pink noise, mean of 8 runs) so the wet is
+ * 4 dB above the dry's RMS; a bigger room is louder by itself (about 1.0x to 1.4x at equal gain), so its gain is lower */
+static const int16_t WET_K[5] = {5177, 4509, 3625, 2490, 1945};
 
 typedef struct {
     int32_t fb, d1, d2, wet1, wet2, dry, gate; /* Q15 Q15 Q15 Q12 Q12 Q15, gate: 0 = input shut */
