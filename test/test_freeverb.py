@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Jeremy-MW
 """Host-side DSP checks of freeverb.c: the source is compiled with test/host.c (which includes hb_module.h from an
 fm1-dock checkout) and driven in blocks of 256 frames.
   FM1_DOCK=../fm1-dock python test/test_freeverb.py      (numpy, and a C compiler as `cc`)"""

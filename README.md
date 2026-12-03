@@ -39,3 +39,7 @@ On the unit: hold HOME, turn SELECT past the last synth to OPTIONS, EFFECT line,
 
 Compiles `freeverb.c` as is and checks: output in range, MIX 0 bit-exact, silence stays silent, FREEZE holds,
 ROOM and DAMP do what they say, stereo, and loudness against a float Freeverb.
+
+## Licence
+
+GPL-3.0-only, see `LICENSE`. It is built against fm1-dock's `hb_module.h`, also GPL-3.0.

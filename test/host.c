@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Copyright (C) 2026 Jeremy-MW */
 /* Host harness: compiles freeverb.c as is and drives it in 256-frame blocks.
  * usage: host in.raw(int16 stereo) out.raw [ROOM DAMP WIDTH MIX [FRAME K V]]
  * the optional last three: at FRAME, set value K to V (a knob turned during play) */

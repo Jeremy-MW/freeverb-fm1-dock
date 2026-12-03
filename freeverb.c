@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Copyright (C) 2026 Jeremy-MW */
 /* FREEVERB for the FM-1 Dock: Jezar's public-domain Freeverb (8 parallel damped feedback combs into 4 series
  * allpasses, per channel), as an integer effect for the Dock's 24 KiB effect RAM.
  *
